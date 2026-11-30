@@ -42,6 +42,7 @@ This MCP server provides 61 tools across 13 categories, one for every operation 
 
 ### Quotes
 - `create_quote` - Get quotes: a stablecoin to fiat on a chosen payout network (bank, SWIFT, PayID, mobile money or a named domestic scheme), by source amount or exact destination amount, or a swap between stablecoins and networks
+- `compare_quotes` - Compare off-ramp quotes for one amount across payout networks and source networks, with your own fees; previews only, nothing stored
 - `get_quote` - Check quote status and details
 
 ### Transfers

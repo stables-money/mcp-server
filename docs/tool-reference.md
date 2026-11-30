@@ -210,6 +210,22 @@ Get a quote for a currency exchange: the rate, the fees, and what the customer r
 | `preview` | boolean | No | Price the quote without persisting it, to show an estimate |
 | `metadata` | object | No | Optional metadata |
 
+#### compare_quotes
+
+Compare off-ramp quotes: price one stablecoin to fiat amount across several payout networks and source blockchain networks at once, with your own fees, to see which option gives the recipient the most. Read-only: every price is a preview, so nothing is stored and no quote is created or locked; create a real quote with create_quote before a transfer. Each option shows what is sent, what the recipient gets, the exchange rate and your fee lines, or why it is unavailable. Each combination is one API call against your rate limit; at most 8 per call.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `sourceCurrency` | string | Yes | Stablecoin paid in, e.g. 'USDC' |
+| `destinationCurrency` | string | Yes | Fiat paid out, e.g. 'ZAR' |
+| `destinationCountry` | string | Yes | Payout country, ISO 2-letter, e.g. 'ZA' |
+| `sourceAmount` | string | No | Amount sent, in major units (e.g. '1000'). Give exactly one of sourceAmount and destinationAmount |
+| `destinationAmount` | string | No | Exact amount the recipient must receive, in major units, instead of sourceAmount (only on routes that support it) |
+| `sourceNetworks` | array of `arbitrum` \| `avalanche` \| `base` \| `ethereum` \| `optimism` \| `polygon` \| `solana` \| `tron` | No | Blockchain networks the stablecoin is sent on. Default: ['ethereum'] |
+| `payoutNetworks` | string[] | No | Payout networks to compare. Default: ['bank']. bank = the default domestic scheme, swift = international wire, mobile_money = a mobile money wallet, payid = PayID (AUD), or a named domestic scheme such as sepa, fps or ach |
+| `customerId` | string | No | The customer the transfer would be for: also prices routes that need the customer set up first. Without it, only routes that need no customer set-up |
+| `fundingSource` | `fund_transfer` \| `prefund_balance` | No | Price for a transfer funded by a deposit (fund_transfer, default) or from your balance (prefund_balance). Pricing moves no money |
+
 #### get_quote
 
 Get details about an existing quote including its current status

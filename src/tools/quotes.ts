@@ -11,6 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { StablesApiClient, Quote } from "../lib/stables-client.js";
 import { PAYOUT_NETWORK_GUIDE } from "./transfers.js";
+import { registerCompareQuotesTool } from "./compare-quotes.js";
 
 const LIVE_NETWORKS = [
   "arbitrum",
@@ -51,6 +52,9 @@ function feeLines(quote: Quote): string {
 }
 
 export function registerQuoteTools(server: McpServer, client: StablesApiClient) {
+  // Compare off-ramp options for one amount: previews only (src/tools/compare-quotes.ts).
+  registerCompareQuotesTool(server, client);
+
   // Create Quote
   server.tool(
     "create_quote",
