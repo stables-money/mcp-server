@@ -12,6 +12,11 @@
  * nothing else in a response ever reaches the agent, whatever the API adds.
  * Errors carry the public API's own message, which never names a provider.
  *
+ * Each preview is sent as indicative (x-stables-preview-mode: indicative): the
+ * API asks no liquidity partner for a firm quote and stores nothing, so the
+ * comparison changes nothing anywhere. A route that can only be priced with a
+ * firm quote comes back unavailable, with the API's reason.
+ *
  * Each combination is one API call and counts toward the tenant's API rate
  * limit like any other, so the number of combinations is capped.
  */
@@ -163,7 +168,13 @@ export async function compareQuotes(
       preview: true,
     };
     try {
-      return projectQuote(sourceNetwork, payoutNetwork, await client.createQuote(request));
+      // Indicative: no liquidity partner is asked for a firm quote, so the comparison changes
+      // nothing anywhere. A route that can only be priced firm comes back unavailable.
+      return projectQuote(
+        sourceNetwork,
+        payoutNetwork,
+        await client.createQuote(request, { indicativePreview: true })
+      );
     } catch (error) {
       return {
         sourceNetwork,

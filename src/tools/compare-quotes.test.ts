@@ -120,6 +120,8 @@ describe("compare_quotes", () => {
       expect(init.method).toBe("POST");
       const body = JSON.parse(String(init.body));
       expect(body.preview).toBe(true);
+      // Indicative: the API asks no liquidity partner for a firm quote.
+      expect((init.headers as Record<string, string>)["x-stables-preview-mode"]).toBe("indicative");
       expect(body.source).toEqual({ currency: "USDC", network: "ethereum", amount: "1000" });
       expect(body.destination).toMatchObject({ currency: "ZAR", country: "ZA" });
     }

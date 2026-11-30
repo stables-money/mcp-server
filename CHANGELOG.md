@@ -7,8 +7,11 @@
   amount across up to 8 combinations of payout network and source network,
   each as a quote preview (`preview: true`), with the tenant's own fees, and
   ranks them by what the recipient gets. Nothing is stored and no quote is
-  usable for a transfer. Each option is rebuilt from the public quote fields
-  only, so nothing else in a response can reach the agent.
+  usable for a transfer. Each preview is sent as indicative
+  (`x-stables-preview-mode: indicative`): no liquidity partner is asked for a
+  firm quote, and a route that can only be priced firm comes back
+  unavailable. Each option is rebuilt from the public quote fields only, so
+  nothing else in a response can reach the agent.
 - Wallet beneficiaries: `create_beneficiary` saves a blockchain wallet with
   network `crypto` (`cryptoCurrency`, `cryptoNetwork`, `cryptoAddress`,
   `accountHolderName` and `recipientType`). `list_beneficiaries` filters by

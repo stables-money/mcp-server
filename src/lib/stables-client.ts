@@ -7,6 +7,9 @@ import { randomUUID } from "node:crypto";
 
 // ============ CUSTOM ERROR ============
 
+/** Asks POST /quotes to price a preview without any firm quote (an RFQ). */
+export const INDICATIVE_PREVIEW_HEADER = "x-stables-preview-mode";
+
 export class StablesApiError extends Error {
   constructor(
     message: string,
@@ -1433,11 +1436,23 @@ export class StablesApiClient {
 
   // ============ QUOTES ============
 
-  async createQuote(data: CreateQuoteRequest): Promise<CreateQuoteResponse> {
+  /**
+   * `indicativePreview` (with `preview: true`) asks the API to price without requesting a firm
+   * quote from any liquidity partner: a route that can only be priced firm reads not priced.
+   */
+  async createQuote(
+    data: CreateQuoteRequest,
+    options: { indicativePreview?: boolean } = {}
+  ): Promise<CreateQuoteResponse> {
     return this.requestWithRetry<CreateQuoteResponse>("/api/v1/quotes", {
       method: "POST",
       body: JSON.stringify(data),
-      headers: { "idempotency-key": this.generateIdempotencyKey() },
+      headers: {
+        "idempotency-key": this.generateIdempotencyKey(),
+        ...(options.indicativePreview && data.preview === true
+          ? { [INDICATIVE_PREVIEW_HEADER]: "indicative" }
+          : {}),
+      },
     });
   }
 
