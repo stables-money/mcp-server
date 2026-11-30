@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- `compare_quotes` (ENG-1205): a read-only RFQ for an off-ramp. Prices one
+  amount across up to 8 combinations of payout network and source network,
+  each as a quote preview (`preview: true`), with the tenant's own fees, and
+  ranks them by what the recipient gets. Nothing is stored and no quote is
+  usable for a transfer. Each option is rebuilt from the public quote fields
+  only, so nothing else in a response can reach the agent.
 - Wallet beneficiaries: `create_beneficiary` saves a blockchain wallet with
   network `crypto` (`cryptoCurrency`, `cryptoNetwork`, `cryptoAddress`,
   `accountHolderName` and `recipientType`). `list_beneficiaries` filters by

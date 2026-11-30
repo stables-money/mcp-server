@@ -74,6 +74,8 @@ const CURRENT_TOOL_POLICY: Record<string, ToolPolicy> = {
   // Quotes and transfers
   create_quote: write("Create quote"),
   get_quote: read("Get quote"),
+  // Previews only (preview: true on every call): nothing stored, no quote usable for a transfer.
+  compare_quotes: read("Compare quotes (previews, nothing stored)"),
   validate_payment_method: read("Validate payment method"),
   create_transfer: write("Create transfer (moves money)", { openWorld: true }),
   get_transfer: read("Get transfer"),

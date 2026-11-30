@@ -16,7 +16,7 @@ import { DEPRECATED_TOOL_ALIASES } from "../build/tool-policy.js";
 const CATEGORIES = [
   ["Customers", ["create_customer", "create_customer_onboarding_link", "get_customer", "list_customers", "get_verification_link", "update_customer", "update_customer_metadata"]],
   ["Entitlements", ["list_available_entitlements", "request_entitlements", "submit_entitlement_requirements"]],
-  ["Quotes", ["create_quote", "get_quote"]],
+  ["Quotes", ["create_quote", "compare_quotes", "get_quote"]],
   ["Transfers", ["validate_payment_method", "create_transfer", "get_transfer", "list_transfers"]],
   ["Saved beneficiaries", ["list_beneficiaries", "get_beneficiary", "create_beneficiary", "archive_beneficiary"]],
   ["Payment routes", ["create_payment_route", "get_payment_route", "list_payment_routes", "update_payment_route", "set_payment_route_status", "get_payment_route_history", "update_route_destination", "list_route_whitelist", "add_route_whitelist_account", "update_route_whitelist_account", "register_route_payid"]],
