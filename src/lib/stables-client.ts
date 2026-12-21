@@ -1765,17 +1765,40 @@ export class StablesApiClient {
     );
   }
 
+  /**
+   * The supplementary information an entitlement needs beyond base verification:
+   * fields, documents and per-owner evidence, the conditions that decide when each
+   * applies, what is still outstanding, and the per-request file limit.
+   */
+  async getEntitlementRequirementSchema(
+    customerId: string,
+    entitlement: string
+  ): Promise<Record<string, unknown>> {
+    return this.requestWithRetry<Record<string, unknown>>(
+      `/api/v1/customers/${customerId}/entitlements/${encodeURIComponent(entitlement)}/requirements/schema`
+    );
+  }
+
+  /**
+   * `submission: "draft"` stores this part without completing the submission, so a
+   * large set of documents can go over several requests; the last part is sent as
+   * `complete` (the API default).
+   */
   async updateEntitlementRequirements(
     customerId: string,
     entitlement: string,
-    requirements: Record<string, unknown>
+    requirements: Record<string, unknown>,
+    submission?: "complete" | "draft"
   ): Promise<EntitlementsResponse> {
     return this.requestWithRetry<EntitlementsResponse>(
       `/api/v1/customers/${customerId}/entitlements/${encodeURIComponent(entitlement)}/requirements`,
       {
         method: "PATCH",
         body: JSON.stringify(requirements),
-        headers: { "idempotency-key": this.generateIdempotencyKey() },
+        headers: {
+          "idempotency-key": this.generateIdempotencyKey(),
+          ...(submission && { "requirement-submission": submission }),
+        },
       }
     );
   }

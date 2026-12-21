@@ -119,6 +119,7 @@ const CURRENT_TOOL_POLICY: Record<string, ToolPolicy> = {
 
   // Entitlements and compliance
   list_available_entitlements: read("List available entitlements"),
+  get_entitlement_requirements_schema: read("Get entitlement requirements schema"),
   request_entitlements: write("Request entitlements"),
   submit_entitlement_requirements: write("Submit entitlement requirements"),
   list_rfis: read("List information requests"),

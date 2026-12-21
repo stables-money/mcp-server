@@ -96,22 +96,69 @@ Create payment routes on an entitlement only once its phase is 'ready' (check wi
   );
 
   server.tool(
+    "get_entitlement_requirements_schema",
+    "Describe the supplementary information a requested entitlement needs beyond the customer's base verification: the fields, documents and per-owner evidence, the conditions that decide when each applies, what is still outstanding, and the most file data one submission may carry. Use it to build the requirements for submit_entitlement_requirements. An empty schema list means nothing extra is needed.",
+    {
+      customerId: z.string().describe("The customer ID"),
+      entitlement: z.string().describe("The entitlement name, e.g. 'aed_local'"),
+    },
+    async ({ customerId, entitlement }) => {
+      try {
+        const result = (await client.getEntitlementRequirementSchema(customerId, entitlement)) as {
+          schemas?: { wire_key?: string; title?: string }[];
+          outstanding?: { missing?: string[]; issues?: string[] };
+          limits?: { request_max_bytes?: number };
+        };
+        const schemas = result.schemas ?? [];
+        const summary = [
+          schemas.length
+            ? `${entitlement} needs: ${schemas.map((s) => `${s.title ?? s.wire_key} (send under '${s.wire_key}')`).join(", ")}`
+            : `${entitlement} needs nothing beyond the customer's base verification.`,
+          result.outstanding?.missing?.length
+            ? `Still missing: ${result.outstanding.missing.join(", ")}`
+            : "",
+          result.outstanding?.issues?.length
+            ? `Rejected, resubmit: ${result.outstanding.issues.join(", ")}`
+            : "",
+          result.limits?.request_max_bytes
+            ? `Each submission may carry at most ${result.limits.request_max_bytes} bytes of decoded files; send more in parts with submission 'draft'.`
+            : "",
+        ].filter(Boolean);
+        return text(`${summary.join("\n")}\n\nFull schema:\n${JSON.stringify(result, null, 2)}`);
+      } catch (error) {
+        return text(`Failed to get the requirements schema: ${formatError(error)}`, true);
+      }
+    }
+  );
+
+  server.tool(
     "submit_entitlement_requirements",
-    "Send further verification data Stables asked for on a requested entitlement. The fields are those of the customer record in snake_case (e.g. tax_id_number, address, financial_profile, id_documents, proof_of_address_documents); send only what is missing. Documents are base64 data.",
+    "Send further verification data Stables asked for on a requested entitlement. The fields are those of the customer record in snake_case (e.g. tax_id_number, address, financial_profile, id_documents, proof_of_address_documents) plus any submission object get_entitlement_requirements_schema describes; send only what is missing. Documents are base64 data. To send many documents, split them over several calls with submission 'draft' on all but the last.",
     {
       customerId: z.string().describe("The customer ID"),
       entitlement: z.string().describe("The entitlement name, e.g. 'aed_local'"),
       requirements: z
         .record(z.string(), z.unknown())
         .describe("The missing fields, snake_case as in the Update Customer reference"),
+      submission: z
+        .enum(["complete", "draft"])
+        .optional()
+        .describe(
+          "'draft' stores this part without completing the submission; send the last part as 'complete' (the default), which hands it over for review"
+        ),
     },
-    async ({ customerId, entitlement, requirements }) => {
+    async ({ customerId, entitlement, requirements, submission }) => {
       try {
         const result = await client.updateEntitlementRequirements(
           customerId,
           entitlement,
-          requirements
+          requirements,
+          submission
         );
+        if (submission === "draft")
+          return text(
+            `Draft part stored for ${entitlement}. Send the last part with submission 'complete' to hand it over.\n${describeEntitlements(result)}`
+          );
         return text(`Requirements submitted for ${entitlement}:\n${describeEntitlements(result)}`);
       } catch (error) {
         return text(`Failed to submit requirements: ${formatError(error)}`, true);
