@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.6.17] - 2026-12-21
 
 ### Added
 - Wallet beneficiaries: `create_beneficiary` saves a blockchain wallet with
