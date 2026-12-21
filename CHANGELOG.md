@@ -10,6 +10,13 @@
 - `create_transfer` pays a wallet beneficiary by id from a swap quote for its
   stablecoin and network, and `accountOwnership` on a swap records whose
   wallet is paid.
+- `get_entitlement_requirements_schema`: what a requested entitlement needs
+  beyond base verification (fields, documents, per-owner evidence and when
+  each applies), what is still missing or was rejected, and the most file data
+  one submission may carry.
+- `submit_entitlement_requirements` takes `submission: draft` to send a large
+  set of documents over several calls; the last part is sent as `complete`.
+- `create_webhook` accepts `beneficiary.updated.payout_setup_transitioned`.
 
 ## [2.6.16] - 2026-11-28
 
