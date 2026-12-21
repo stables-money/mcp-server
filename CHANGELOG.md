@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [2.6.18] - 2026-12-21
 
 ### Added
 - `get_entitlement_requirements_submission` reads back what has been stored for
