@@ -24,7 +24,8 @@ This MCP server provides 61 tools across 13 categories, one for every operation 
 ### Entitlements
 - `list_available_entitlements` - Products and rails a customer can still apply for
 - `request_entitlements` - Apply for entitlements (e.g. `aed_local`) for an existing customer
-- `submit_entitlement_requirements` - Send the extra verification Stables asks for
+- `get_entitlement_requirements_schema` - What extra information an entitlement needs, and what is still outstanding
+- `submit_entitlement_requirements` - Send the extra verification Stables asks for (in parts with `submission: draft`)
 
 ### Compliance requests (RFIs)
 - `list_rfis` - The organisation's RFIs: what compliance needs before it releases a held payment or verification

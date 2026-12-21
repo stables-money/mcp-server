@@ -68,6 +68,10 @@ const EXCLUSIVE_INPUTS = [
   "walletAccount",
   "walletAccountType",
   "destinationAmount",
+  // A wallet beneficiary (network crypto) takes no bank fields either.
+  "cryptoCurrency",
+  "cryptoNetwork",
+  "cryptoAddress",
 ];
 
 const MOBILE_MONEY_WALLET = {
@@ -137,7 +141,18 @@ const EXTRA_CASES: Record<string, Json[]> = {
     },
   ],
   validate_payment_method: [{ network: "mobile_money", ...MOBILE_MONEY_WALLET }],
-  create_beneficiary: [{ network: "mobile_money", ...MOBILE_MONEY_WALLET }],
+  create_beneficiary: [
+    { network: "mobile_money", ...MOBILE_MONEY_WALLET },
+    {
+      network: "crypto",
+      label: "Treasury wallet",
+      accountHolderName: "Kwame Mensah",
+      recipientType: "individual",
+      cryptoCurrency: "USDT",
+      cryptoNetwork: "tron",
+      cryptoAddress: "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+    },
+  ],
   create_transfer: [
     { customerId: UUID, quoteId: UUID, ...MOBILE_MONEY_WALLET },
     {
@@ -223,13 +238,24 @@ function deref(schema: Json, root: Json): Json {
   return schema ?? {};
 }
 
+/**
+ * Enum values whose inputs cannot be combined with the generated all-fields input (a wallet
+ * beneficiary takes no bank fields). EXTRA_CASES covers each of them with inputs of its own.
+ */
+const EXTRA_CASE_ONLY: Record<string, Record<string, string[]>> = {
+  create_beneficiary: { network: ["crypto"] },
+};
+
 /** One input with every field, plus one per alternative value of each top-level enum. */
-function inputsFor(schema: Json): Json[] {
+function inputsFor(schema: Json, tool: string): Json[] {
   const full = sample(schema, schema) as Json;
   for (const name of EXCLUSIVE_INPUTS) delete full[name];
   const cases = [full];
   for (const [key, value] of Object.entries<Json>(schema.properties ?? {})) {
-    for (const option of (value.enum ?? []).slice(1)) cases.push({ ...full, [key]: option });
+    for (const option of (value.enum ?? []).slice(1)) {
+      if (EXTRA_CASE_ONLY[tool]?.[key]?.includes(option)) continue;
+      cases.push({ ...full, [key]: option });
+    }
   }
   return cases;
 }
@@ -408,7 +434,10 @@ describe.skipIf(!haveReference)("contract with docs.stables.money and the live A
     const problems: string[] = [];
 
     for (const tool of tools) {
-      for (const args of [...inputsFor(tool.inputSchema), ...(EXTRA_CASES[tool.name] ?? [])]) {
+      for (const args of [
+        ...inputsFor(tool.inputSchema, tool.name),
+        ...(EXTRA_CASES[tool.name] ?? []),
+      ]) {
         captured = [];
         const result = (await client.callTool({ name: tool.name, arguments: args })) as Json;
         const text = (result.content ?? []).map((c: Json) => c.text ?? "").join("\n");

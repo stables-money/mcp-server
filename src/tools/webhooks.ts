@@ -40,6 +40,7 @@ export const WEBHOOK_EVENT_TYPES = [
   "prefund.deposit.received",
   "prefund.withdrawal.completed",
   "prefund.withdrawal.failed",
+  "beneficiary.updated.payout_setup_transitioned",
   "all",
 ] as const;
 
