@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `get_entitlement_requirements_submission` reads back what has been stored for
+  an entitlement's supplementary submission, to resume one sent in parts.
+- `send_entitlement_requirements_submission` hands over a submission sent in
+  `draft` parts.
+
 ## [2.6.17] - 2026-12-21
 
 ### Added

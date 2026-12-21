@@ -132,8 +132,42 @@ Create payment routes on an entitlement only once its phase is 'ready' (check wi
   );
 
   server.tool(
+    "get_entitlement_requirements_submission",
+    "Read back what has been stored for a requested entitlement's supplementary submission: the answers, under the keys get_entitlement_requirements_schema lists, and the documents' details. Use it to resume a submission sent in several parts; send an answer back unchanged to keep it. Secret answers show only their last four characters and file contents are never returned. Not found until something has been submitted.",
+    {
+      customerId: z.string().describe("The customer ID"),
+      entitlement: z.string().describe("The entitlement name, e.g. 'aed_local'"),
+    },
+    async ({ customerId, entitlement }) => {
+      try {
+        const result = await client.getEntitlementRequirementSubmission(customerId, entitlement);
+        return text(`Stored submission for ${entitlement}:\n${JSON.stringify(result, null, 2)}`);
+      } catch (error) {
+        return text(`Failed to read the submission: ${formatError(error)}`, true);
+      }
+    }
+  );
+
+  server.tool(
+    "send_entitlement_requirements_submission",
+    "Complete a submission sent in parts with submit_entitlement_requirements and submission 'draft': hands it over for review once the customer's onboarding stage is 'ready_to_send'. Takes no requirements. If items are still missing it is refused, and the response lists what to send next.",
+    {
+      customerId: z.string().describe("The customer ID"),
+      entitlement: z.string().describe("The entitlement name, e.g. 'aed_local'"),
+    },
+    async ({ customerId, entitlement }) => {
+      try {
+        const result = await client.sendEntitlementRequirementSubmission(customerId, entitlement);
+        return text(`Submission sent for ${entitlement}:\n${describeEntitlements(result)}`);
+      } catch (error) {
+        return text(`Failed to send the submission: ${formatError(error)}`, true);
+      }
+    }
+  );
+
+  server.tool(
     "submit_entitlement_requirements",
-    "Send further verification data Stables asked for on a requested entitlement. The fields are those of the customer record in snake_case (e.g. tax_id_number, address, financial_profile, id_documents, proof_of_address_documents) plus any submission object get_entitlement_requirements_schema describes; send only what is missing. Documents are base64 data. To send many documents, split them over several calls with submission 'draft' on all but the last.",
+    "Send further verification data Stables asked for on a requested entitlement. The fields are those of the customer record in snake_case (e.g. tax_id_number, address, financial_profile, id_documents, proof_of_address_documents) plus any submission object get_entitlement_requirements_schema describes; send only what is missing. Documents are base64 data. To send many documents, split them over several calls with submission 'draft' on all but the last, then send the last part as 'complete' or call send_entitlement_requirements_submission.",
     {
       customerId: z.string().describe("The customer ID"),
       entitlement: z.string().describe("The entitlement name, e.g. 'aed_local'"),

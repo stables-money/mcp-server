@@ -1779,6 +1779,30 @@ export class StablesApiClient {
     );
   }
 
+  /** What has been stored for a requested entitlement's supplementary submission. */
+  async getEntitlementRequirementSubmission(
+    customerId: string,
+    entitlement: string
+  ): Promise<Record<string, unknown>> {
+    return this.requestWithRetry<Record<string, unknown>>(
+      `/api/v1/customers/${customerId}/entitlements/${encodeURIComponent(entitlement)}/requirements/submission`
+    );
+  }
+
+  /** Completes a submission sent in draft parts; no body. 422 while items are missing. */
+  async sendEntitlementRequirementSubmission(
+    customerId: string,
+    entitlement: string
+  ): Promise<EntitlementsResponse> {
+    return this.requestWithRetry<EntitlementsResponse>(
+      `/api/v1/customers/${customerId}/entitlements/${encodeURIComponent(entitlement)}/requirements/submit`,
+      {
+        method: "POST",
+        headers: { "idempotency-key": this.generateIdempotencyKey() },
+      }
+    );
+  }
+
   /**
    * `submission: "draft"` stores this part without completing the submission, so a
    * large set of documents can go over several requests; the last part is sent as

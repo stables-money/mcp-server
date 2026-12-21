@@ -15,7 +15,7 @@ import { DEPRECATED_TOOL_ALIASES } from "../build/tool-policy.js";
 
 const CATEGORIES = [
   ["Customers", ["create_customer", "create_customer_onboarding_link", "get_customer", "list_customers", "get_verification_link", "update_customer", "update_customer_metadata"]],
-  ["Entitlements", ["list_available_entitlements", "request_entitlements", "get_entitlement_requirements_schema", "submit_entitlement_requirements"]],
+  ["Entitlements", ["list_available_entitlements", "request_entitlements", "get_entitlement_requirements_schema", "submit_entitlement_requirements", "get_entitlement_requirements_submission", "send_entitlement_requirements_submission"]],
   ["Quotes", ["create_quote", "get_quote"]],
   ["Transfers", ["validate_payment_method", "create_transfer", "get_transfer", "list_transfers"]],
   ["Saved beneficiaries", ["list_beneficiaries", "get_beneficiary", "create_beneficiary", "archive_beneficiary"]],
