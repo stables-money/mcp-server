@@ -179,15 +179,25 @@ Apply for one or more entitlements for an existing customer, e.g. to add a payme
 | `customerId` | string | Yes | The customer ID |
 | `entitlements` | array of `base_payout` \| `base_pay_in` \| `virtual_account` \| `eur_virtual_account` \| `gbp_virtual_account` \| `usd_virtual_account` \| `aed_local` | Yes | Entitlement names, e.g. ['aed_local'] |
 
+#### get_entitlement_requirements_schema
+
+Describe the supplementary information a requested entitlement needs beyond the customer's base verification: the fields, documents and per-owner evidence, the conditions that decide when each applies, what is still outstanding, and the most file data one submission may carry. Use it to build the requirements for submit_entitlement_requirements. An empty schema list means nothing extra is needed.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customerId` | string | Yes | The customer ID |
+| `entitlement` | string | Yes | The entitlement name, e.g. 'aed_local' |
+
 #### submit_entitlement_requirements
 
-Send further verification data Stables asked for on a requested entitlement. The fields are those of the customer record in snake_case (e.g. tax_id_number, address, financial_profile, id_documents, proof_of_address_documents); send only what is missing. Documents are base64 data.
+Send further verification data Stables asked for on a requested entitlement. The fields are those of the customer record in snake_case (e.g. tax_id_number, address, financial_profile, id_documents, proof_of_address_documents) plus any submission object get_entitlement_requirements_schema describes; send only what is missing. Documents are base64 data. To send many documents, split them over several calls with submission 'draft' on all but the last.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `customerId` | string | Yes | The customer ID |
 | `entitlement` | string | Yes | The entitlement name, e.g. 'aed_local' |
 | `requirements` | object | Yes | The missing fields, snake_case as in the Update Customer reference |
+| `submission` | `complete` \| `draft` | No | 'draft' stores this part without completing the submission; send the last part as 'complete' (the default), which hands it over for review |
 
 ### Quotes
 
@@ -861,7 +871,7 @@ Security: Set a secret to enable HMAC-SHA256 signature verification via X-Webhoo
 | --- | --- | --- | --- |
 | `name` | string | Yes | A descriptive name for this webhook (e.g., 'Transfer status notifications') |
 | `url` | string | Yes | The HTTPS URL to receive webhook POST requests |
-| `eventTypes` | array of `customer.created` \| `customer.updated` \| `kyc_link.updated.status_transitioned` \| `transfer.created` \| `transfer.updated.status_transitioned` \| `transfer.action_required` \| `quote.created` \| `quote.updated.status_transitioned` \| `virtual_account.created` \| `virtual_account.activity.created` \| `virtual_account.activity.updated.status_transitioned` \| `virtual_account.fee_charge_failed` \| `virtual_account.deactivated` \| `virtual_account.reactivated` \| `travel_rule.wallet_verification_required` \| `rfi.created` \| `rfi.updated` \| `rfi.resolved` \| `entitlement.requested` \| `entitlement.updated.status_transitioned` \| `entitlement.updated.requirements_changed` \| `prefund.wallet.created` \| `prefund.deposit.received` \| `prefund.withdrawal.completed` \| `prefund.withdrawal.failed` \| `all` | Yes | Event types to subscribe to (e.g. ['transfer.updated.status_transitioned']), or ['all'] |
+| `eventTypes` | array of `customer.created` \| `customer.updated` \| `kyc_link.updated.status_transitioned` \| `transfer.created` \| `transfer.updated.status_transitioned` \| `transfer.action_required` \| `quote.created` \| `quote.updated.status_transitioned` \| `virtual_account.created` \| `virtual_account.activity.created` \| `virtual_account.activity.updated.status_transitioned` \| `virtual_account.fee_charge_failed` \| `virtual_account.deactivated` \| `virtual_account.reactivated` \| `travel_rule.wallet_verification_required` \| `rfi.created` \| `rfi.updated` \| `rfi.resolved` \| `entitlement.requested` \| `entitlement.updated.status_transitioned` \| `entitlement.updated.requirements_changed` \| `prefund.wallet.created` \| `prefund.deposit.received` \| `prefund.withdrawal.completed` \| `prefund.withdrawal.failed` \| `beneficiary.updated.payout_setup_transitioned` \| `all` | Yes | Event types to subscribe to (e.g. ['transfer.updated.status_transitioned']), or ['all'] |
 | `secret` | string | No | Optional signing secret for HMAC-SHA256 webhook signature verification |
 
 #### list_webhooks
